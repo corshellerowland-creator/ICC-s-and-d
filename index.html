@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Supply & Demand — ICC Style</title>
+<style>
+:root{--bg:#090711;--bg2:#120d22;--text:#f7efff;--muted:#c7b9da;--pink:#ff3bbd;--purple:#8b5cf6;--blue:#39b8ff;--green:#44e1a7;--yellow:#ffce52;--red:#ff5e7e;--line:rgba(255,255,255,.09);--shadow:0 12px 32px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.04) inset;--glow:0 0 0 1px rgba(255,255,255,.05),0 0 28px rgba(255,59,189,.12);--radius:22px}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top left,rgba(139,92,246,.18),transparent 28%),radial-gradient(circle at top right,rgba(57,184,255,.12),transparent 25%),linear-gradient(180deg,var(--bg),#0d0a18 50%,var(--bg2))}
+body{padding:18px}.app{max-width:420px;margin:0 auto}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow),var(--glow);backdrop-filter:blur(12px)}
+.hero{padding:18px 18px 16px}.heroTop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:28px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;line-height:1.35}
+.badge{padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:linear-gradient(135deg,rgba(255,59,189,.22),rgba(139,92,246,.22));border:1px solid rgba(255,255,255,.08)}
+.stats,.grid,.actionCards,.bottomBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.stat,.phaseCard,.actionCard,.section,.entryCard{padding:16px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid var(--line)}
+.label{color:var(--muted);font-size:12px}.big{font-size:32px;font-weight:800;margin-top:4px}
+.smallBadge{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(255,255,255,.06)}
+.progressWrap{margin-top:14px}.track{height:12px;background:#150f28;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.05)}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--pink),var(--purple),var(--blue));border-radius:999px;transition:width .25s ease}
+.phaseCard,.actionCard{min-height:118px;cursor:pointer;position:relative;overflow:hidden}
+.phaseCard.ready{box-shadow:0 0 0 1px rgba(68,225,167,.18) inset,0 0 24px rgba(68,225,167,.15)}
+.phaseTitle,.actionTitle{font-size:16px;font-weight:800;margin-bottom:6px}
+.phaseDesc,.actionDesc,.entryMeta{font-size:12px;line-height:1.35;color:var(--muted)}
+.phaseMeta,.actionMeta,.entryTop{margin-top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.miniCount{font-size:11px;color:var(--muted)}.openBtn{font-size:12px;font-weight:800;color:#fff;opacity:.9}
+.btnWide,.miniBtn,.cta{border:none;border-radius:18px;padding:14px 16px;font-size:14px;font-weight:800;color:white;cursor:pointer}
+.journalBtn{background:linear-gradient(135deg,rgba(68,225,167,.8),rgba(57,184,255,.7));box-shadow:0 12px 24px rgba(68,225,167,.16)}
+.resetBtn{background:#211736}.rulesBtn{background:linear-gradient(135deg,rgba(255,94,126,.8),rgba(139,92,246,.75));box-shadow:0 12px 24px rgba(255,94,126,.14)}
+.tradeBtn{background:linear-gradient(135deg,var(--pink),var(--purple));box-shadow:0 12px 24px rgba(255,59,189,.22)}.tradeBtn.locked{opacity:.45;filter:grayscale(.2)}
+.sectionTitle{font-weight:800;font-size:16px;margin:0 0 10px}.journalGrid,.entryList{display:grid;gap:12px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{background:#130f22;border:1px solid rgba(255,255,255,.07);color:var(--text);border-radius:16px;padding:12px 14px;width:100%;outline:none}
+textarea.field{min-height:88px;resize:vertical}
+.cta{margin-top:14px;width:100%;font-size:15px;font-weight:900;background:linear-gradient(135deg,var(--pink),var(--purple));box-shadow:0 12px 24px rgba(255,59,189,.22)}
+.entryTitle{font-size:16px;font-weight:800}.entryImg,.previewImg{width:100%;border-radius:16px;margin-top:10px;border:1px solid rgba(255,255,255,.08);display:none;max-height:220px;object-fit:cover}
+.sheet,.popup{position:fixed;inset:0;background:rgba(5,4,10,.62);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:60;padding:12px}
+.sheet.show,.popup.show{display:flex}
+.sheetCard,.popupCard{width:min(100%,420px);max-height:90vh;overflow:auto;background:linear-gradient(180deg,rgba(20,14,34,.98),rgba(15,11,26,.98));border:1px solid rgba(255,255,255,.08);border-radius:28px;box-shadow:var(--shadow),0 0 34px rgba(255,59,189,.16);padding:18px}
+.sheetHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.sheetTitle{font-size:24px;font-weight:900;margin:0}.sheetSub{font-size:12px;color:var(--muted);margin-top:4px}
+.x{width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;color:#fff;background:#22173a;font-size:18px;font-weight:900}
+.checklist{display:grid;gap:10px;margin-top:12px}
+.item{padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.07);cursor:pointer;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:flex-start}
+.box{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.22);margin-top:2px;display:grid;place-items:center;font-size:14px;font-weight:900}
+.item.checked .box{background:linear-gradient(135deg,var(--green),var(--blue));border-color:transparent;color:#061312}
+.itemTitle{font-size:15px;font-weight:800}.itemDesc{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}
+.rule{margin-top:12px;padding:13px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,206,82,.12),rgba(255,206,82,.05));border:1px solid rgba(255,206,82,.22);font-size:12px;color:#ffebaf}
+.danger{margin-top:12px;padding:13px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,94,126,.12),rgba(255,94,126,.05));border:1px solid rgba(255,94,126,.22);font-size:12px;color:#ffc0cb}
+.sheetActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.miniBtn{background:#211736}.miniBtn.primary{background:linear-gradient(135deg,var(--pink),var(--purple))}
+.warnList{margin:14px 0 0;padding-left:18px;color:#ffd0da}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel hero">
+    <div class="heroTop">
+      <div><h1>Supply & Demand</h1><div class="sub">Zone Quality • HTF Direction • Entry • Weakness</div></div>
+      <div class="badge" id="statusBadge">WAIT</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="big" id="scoreValue">0%</div><div class="label">Setup Strength</div><div class="smallBadge" id="scoreHint">WAIT</div></div>
+      <div class="stat"><div class="label">Status</div><div class="big" style="font-size:28px" id="statusText">Waiting</div><div class="sub" id="statusSub" style="margin-top:8px">Build the setup before thinking about entry.</div></div>
+    </div>
+    <div class="progressWrap"><div class="track"><div class="fill" id="progressFill"></div></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel phaseCard" data-phase="zone"><div class="phaseTitle">Zone Quality</div><div class="phaseDesc">Fresh zone, strong impulse, imbalance, clean structure.</div><div class="phaseMeta"><div class="miniCount" id="count-zone">0 / 4</div><div class="openBtn">Open</div></div></div>
+    <div class="panel phaseCard" data-phase="htf"><div class="phaseTitle">HTF Direction</div><div class="phaseDesc">HTF alignment, trend, target, extreme location.</div><div class="phaseMeta"><div class="miniCount" id="count-htf">0 / 4</div><div class="openBtn">Open</div></div></div>
+    <div class="panel phaseCard" data-phase="entry"><div class="phaseTitle">Entry Confirmation</div><div class="phaseDesc">Reaction, structure shift, clean tap, momentum.</div><div class="phaseMeta"><div class="miniCount" id="count-entry">0 / 4</div><div class="openBtn">Open</div></div></div>
+    <div class="panel phaseCard" data-phase="weakness"><div class="phaseTitle">Weakness</div><div class="phaseDesc">Multiple taps, weak reaction, mid-range, poor RR.</div><div class="phaseMeta"><div class="miniCount" id="count-weakness">0 / 4</div><div class="openBtn">Open</div></div></div>
+  </div>
+
+  <div class="actionCards">
+    <div class="panel actionCard"><div class="actionTitle">Trade Decision</div><div class="actionDesc">The score updates as you complete phases. Weakness lowers score but does not hard block.</div><div class="actionMeta"><div class="smallBadge" id="decisionBadge">WAIT</div></div></div>
+    <div class="panel actionCard"><div class="actionTitle">Unlock Trade</div><div class="actionDesc">Journaling is best when the setup reaches READY.</div><div class="actionMeta"><div class="smallBadge" id="tradeState">Locked</div></div></div>
+  </div>
+
+  <div class="bottomBtns">
+    <button class="btnWide journalBtn" id="journalTopBtn">⭐ Journal It</button>
+    <button class="btnWide resetBtn" id="resetAllBtn">🔄 Reset</button>
+    <button class="btnWide rulesBtn" id="rulesBtn">🚫 Rules</button>
+    <button class="btnWide tradeBtn locked" id="unlockTradeBtn">🔓 Unlock Trade</button>
+  </div>
+
+  <div class="panel section" style="margin-top:14px;">
+    <h2 class="sectionTitle">S&D Journal Entry</h2>
+    <div class="sub" style="margin-bottom:12px;">Auto-filled from your checklist. Add your chart screenshot too.</div>
+    <div class="smallBadge" id="journalBadge">WAIT</div>
+    <div class="journalGrid" style="margin-top:12px;">
+      <div class="row2"><input class="field" id="strategyField" value="Supply & Demand" readonly /><input class="field" id="scoreField" value="0%" readonly /></div>
+      <div class="row2"><input class="field" id="statusField" value="WAIT" readonly /><input class="field" id="sessionField" placeholder="Session" /></div>
+      <div class="row2"><input class="field" id="entryField" placeholder="Entry" /><input class="field" id="slField" placeholder="Stop Loss" /></div>
+      <div class="row2"><input class="field" id="tpField" placeholder="TP1 / TP2" /><select class="field" id="resultField"><option value="">Result</option><option>Win</option><option>Loss</option><option>Breakeven</option><option>No Trade</option></select></div>
+      <textarea class="field" id="noteField" placeholder="Mistake / lesson / note"></textarea>
+      <input class="field" type="file" id="screenshotField" accept="image/*" />
+      <img id="previewImg" class="previewImg" />
+    </div>
+    <button class="cta" id="saveTradeBtn">Save Trade To Journal</button>
+  </div>
+
+  <div class="panel section" style="margin-top:14px;">
+    <h2 class="sectionTitle">Linked Journal</h2>
+    <div class="sub">Saved Supply & Demand trades show here.</div>
+    <div id="journalList" class="entryList"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheetCard">
+    <div class="sheetHead">
+      <div><div class="sheetTitle" id="sheetTitle">Phase</div><div class="sheetSub" id="sheetSub">Checklist</div></div>
+      <button class="x" id="closeSheet">×</button>
+    </div>
+    <div class="checklist" id="checklist"></div>
+    <div class="rule" id="ruleBox"></div>
+    <div class="danger" id="dangerBox"></div>
+    <div class="sheetActions"><button class="miniBtn" id="resetPhaseBtn">Reset Phase</button><button class="miniBtn primary" id="donePhaseBtn">Done</button></div>
+  </div>
+</div>
+
+<div class="popup" id="warningPopup">
+  <div class="popupCard">
+    <h3>⚠️ S&amp;D Warning</h3>
+    <p>This setup has weaknesses that lower confidence.</p>
+    <ul class="warnList" id="warningList"></ul>
+    <div class="sheetActions" style="margin-top:16px;"><button class="miniBtn" id="closeWarningBtn">Go Back</button><button class="miniBtn primary" id="reviewRulesBtn">Review Weakness</button></div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY='snd_icc_style_journal_v2';
+let journalEntries=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+let previewData='';
+const data={
+ zone:{title:"Zone Quality",sub:"Phase 1 • Is the zone actually worth trading?",rule:"A strong zone should be fresh, obvious, and backed by displacement.",danger:"If the zone is messy or overused, the setup loses quality fast.",items:[
+  {key:"fresh_zone",title:"Fresh / Untouched Zone",desc:"The zone has not been repeatedly tested or traded through."},
+  {key:"strong_impulse",title:"Strong Impulse Away",desc:"Price left the zone with clear displacement instead of drifting slowly."},
+  {key:"imbalance",title:"Clear Imbalance / FVG",desc:"There is a visible inefficiency connected to the move away from the zone."},
+  {key:"no_consolidation",title:"No Messy Consolidation",desc:"The base is clean instead of cluttered with sideways price action."}]},
+ htf:{title:"HTF Direction",sub:"Phase 2 • Does the higher timeframe agree?",rule:"The best zones line up with the higher timeframe and point toward a logical target.",danger:"Mid-range trades and countertrend guesses weaken the setup.",items:[
+  {key:"htf_aligned",title:"HTF Zones Are Aligned",desc:"The zone fits the higher timeframe structure instead of fighting it."},
+  {key:"trend_clear",title:"Trend Direction Is Clear",desc:"The overall market direction supports the trade idea."},
+  {key:"target_identified",title:"Target Zone Identified",desc:"You already know where price is likely headed if the trade works."},
+  {key:"extreme_location",title:"Extreme Location",desc:"The setup forms at a meaningful edge, not in the middle of the range."}]},
+ entry:{title:"Entry Confirmation",sub:"Phase 3 • Is there a clean reason to execute now?",rule:"The tap into the zone should show reaction, structure, and momentum before entry.",danger:"Blindly tapping the zone without confirmation lowers trade quality.",items:[
+  {key:"reaction_clear",title:"Reaction Is Clear",desc:"Price reacted to the zone instead of slicing through it immediately."},
+  {key:"structure_shift",title:"Structure Shift Confirms",desc:"There is a local change in order flow or momentum that supports the trade."},
+  {key:"clean_tap",title:"Clean Tap Into Zone",desc:"The entry area was respected instead of being blown through."},
+  {key:"momentum_confirms",title:"Momentum Confirms Entry",desc:"The move away from the zone has intent, not weak drift."}]},
+ weakness:{title:"Weakness",sub:"Phase 4 • What lowers confidence?",rule:"Weakness does not hard block the trade, but it reduces confidence and score.",danger:"Too many weaknesses mean the setup may still be tradable, but should be treated with caution.",items:[
+  {key:"multiple_taps",title:"Multiple Taps",desc:"The zone has been hit too many times and may be weakening."},
+  {key:"weak_reaction",title:"Weak / No Reaction",desc:"Price is not rejecting strongly from the zone."},
+  {key:"mid_range",title:"Mid-Range Entry",desc:"The setup is not forming at a meaningful edge or extreme."},
+  {key:"poor_rr",title:"Poor Risk / Reward",desc:"The stop feels too large or the target feels too close."}]}
+};
+const state={activePhase:null,checked:{}};
+Object.values(data).forEach(phase=>phase.items.forEach(item=>state.checked[item.key]=false));
+const phaseOrder=["zone","htf","entry","weakness"];
+const weaknessKeys=new Set(data.weakness.items.map(i=>i.key));
+
+function saveJournalStorage(){localStorage.setItem(STORAGE_KEY,JSON.stringify(journalEntries))}
+function renderJournalList(){
+ const list=document.getElementById('journalList');
+ if(!journalEntries.length){list.innerHTML='<div class="entryCard"><div class="entryTitle">No journal entries yet</div><div class="entryMeta">Saved Supply & Demand trades will appear here.</div></div>';return;}
+ list.innerHTML=journalEntries.slice().reverse().map(entry=>`<div class="entryCard"><div class="entryTop"><div><div class="entryTitle">${entry.strategy} • ${entry.result||'Unlogged'}</div><div class="entryMeta">${entry.score} • ${entry.status} • ${entry.session||'No session'}</div></div><div class="smallBadge">${entry.date}</div></div><div class="entryMeta" style="margin-top:8px;">Entry: ${entry.entry||'-'} · SL: ${entry.sl||'-'} · TP: ${entry.tp||'-'}</div><div class="entryMeta" style="margin-top:8px;">${entry.note||'No note added.'}</div>${entry.image?`<img class="entryImg" style="display:block" src="${entry.image}" />`:''}</div>`).join('');
+}
+document.getElementById('screenshotField').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0],img=document.getElementById('previewImg');
+ if(!file){previewData='';img.src='';img.style.display='none';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{previewData=reader.result;img.src=reader.result;img.style.display='block';};
+ reader.readAsDataURL(file);
+});
+function getCounts(){const counts={};phaseOrder.forEach(pk=>{const phase=data[pk];counts[pk]={total:phase.items.length,done:phase.items.filter(item=>state.checked[item.key]).length};});return counts;}
+function computeScore(){
+ const positiveKeys=Object.keys(state.checked).filter(k=>!weaknessKeys.has(k));
+ const weaknessChosen=Array.from(weaknessKeys).filter(k=>state.checked[k]).length;
+ const positiveCount=positiveKeys.filter(k=>state.checked[k]).length;
+ const raw=positiveCount-weaknessChosen,max=positiveKeys.length,normalized=Math.max(0,Math.min(max,raw));
+ return Math.round((normalized/max)*100);
+}
+function computeStatus(score){
+ if(score>=70)return{badge:"READY",hint:"READY",title:"Trade Is Ready",sub:"The setup quality is strong enough to journal and execute.",tradeState:"Unlocked"};
+ if(score>=40)return{badge:"BUILDING",hint:"BUILDING",title:"Setup Is Building",sub:"The zone has potential, but it still needs more confirmation.",tradeState:"Watch"};
+ return{badge:"WAIT",hint:"WAIT",title:"Wait For More Quality",sub:"The setup is not developed enough yet.",tradeState:"Locked"};
+}
+function getWeaknessWarnings(){
+ const w=[]; if(state.checked.multiple_taps)w.push("Multiple taps weaken the zone."); if(state.checked.weak_reaction)w.push("Weak reaction lowers conviction."); if(state.checked.mid_range)w.push("Mid-range entry lowers edge."); if(state.checked.poor_rr)w.push("Poor risk/reward reduces quality."); return w;
+}
+function updateUI(){
+ const counts=getCounts(); phaseOrder.forEach(key=>document.getElementById("count-"+key).textContent=counts[key].done+" / "+counts[key].total);
+ const score=computeScore(),status=computeStatus(score);
+ document.getElementById("scoreValue").textContent=score+"%";
+ document.getElementById("scoreHint").textContent=status.hint;
+ document.getElementById("statusBadge").textContent=status.badge;
+ document.getElementById("statusText").textContent=status.title;
+ document.getElementById("statusSub").textContent=status.sub;
+ document.getElementById("decisionBadge").textContent=status.badge;
+ document.getElementById("tradeState").textContent=status.tradeState;
+ document.getElementById("journalBadge").textContent=status.hint;
+ document.getElementById("scoreField").value=score+"%";
+ document.getElementById("statusField").value=status.badge;
+ const totalDone=Object.values(counts).reduce((a,b)=>a+b.done,0), totalItems=Object.values(counts).reduce((a,b)=>a+b.total,0);
+ document.getElementById("progressFill").style.width=Math.round((totalDone/totalItems)*100)+"%";
+ const tradeBtn=document.getElementById("unlockTradeBtn");
+ tradeBtn.classList.toggle("locked",status.badge!=="READY");
+ tradeBtn.textContent=status.badge==="READY"?"🔓 Unlock Trade":"🔒 Unlock Trade";
+ document.querySelectorAll('.phaseCard').forEach(card=>card.classList.remove('ready'));
+ if(status.badge==="READY") document.querySelectorAll('.phaseCard').forEach(card=>card.classList.add('ready'));
+}
+function openPhase(phaseKey){
+ state.activePhase=phaseKey; const phase=data[phaseKey];
+ document.getElementById("sheetTitle").textContent=phase.title;
+ document.getElementById("sheetSub").textContent=phase.sub;
+ document.getElementById("ruleBox").textContent=phase.rule;
+ document.getElementById("dangerBox").textContent=phase.danger;
+ const list=document.getElementById("checklist"); list.innerHTML="";
+ phase.items.forEach(item=>{
+   const div=document.createElement("div");
+   div.className="item"+(state.checked[item.key]?" checked":"");
+   div.innerHTML=`<div class="box">${state.checked[item.key]?"✓":""}</div><div><div class="itemTitle">${item.title}</div><div class="itemDesc">${item.desc}</div></div>`;
+   div.onclick=()=>{state.checked[item.key]=!state.checked[item.key];updateUI();openPhase(phaseKey);};
+   list.appendChild(div);
+ });
+ document.getElementById("sheet").classList.add("show");
+}
+function closePhase(){document.getElementById("sheet").classList.remove("show")}
+document.querySelectorAll("[data-phase]").forEach(el=>el.onclick=()=>openPhase(el.dataset.phase));
+document.getElementById("closeSheet").onclick=closePhase;
+document.getElementById("donePhaseBtn").onclick=closePhase;
+document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closePhase()});
+document.getElementById("resetPhaseBtn").onclick=()=>{
+ const phase=data[state.activePhase]; if(!phase)return;
+ phase.items.forEach(item=>state.checked[item.key]=false); updateUI(); openPhase(state.activePhase);
+};
+document.getElementById("resetAllBtn").onclick=()=>{Object.keys(state.checked).forEach(k=>state.checked[k]=false);updateUI();};
+document.getElementById("rulesBtn").onclick=()=>{
+ const warnings=getWeaknessWarnings();
+ document.getElementById("warningList").innerHTML=(warnings.length?warnings:["No major weaknesses selected yet.","This means the setup still needs to be checked honestly."]).map(v=>"<li>"+v+"</li>").join("");
+ document.getElementById("warningPopup").classList.add("show");
+};
+document.getElementById("closeWarningBtn").onclick=()=>document.getElementById("warningPopup").classList.remove("show");
+document.getElementById("reviewRulesBtn").onclick=()=>{document.getElementById("warningPopup").classList.remove("show");openPhase("weakness");};
+document.getElementById("warningPopup").addEventListener("click",e=>{if(e.target.id==="warningPopup")document.getElementById("warningPopup").classList.remove("show");});
+document.getElementById("journalTopBtn").onclick=()=>{document.querySelector(".section").scrollIntoView({behavior:"smooth",block:"start"});};
+document.getElementById("unlockTradeBtn").onclick=()=>{
+ const status=computeStatus(computeScore());
+ if(status.badge==="READY") document.querySelector(".section").scrollIntoView({behavior:"smooth",block:"start"});
+ else document.getElementById("rulesBtn").click();
+};
+document.getElementById("saveTradeBtn").onclick=()=>{
+ const entry={strategy:"Supply & Demand",score:document.getElementById("scoreField").value,status:document.getElementById("statusField").value,session:document.getElementById("sessionField").value,entry:document.getElementById("entryField").value,sl:document.getElementById("slField").value,tp:document.getElementById("tpField").value,result:document.getElementById("resultField").value,note:document.getElementById("noteField").value,image:previewData,date:new Date().toLocaleDateString()};
+ journalEntries.push(entry); saveJournalStorage(); renderJournalList();
+};
+updateUI(); renderJournalList();
+</script>
+</body>
+</html>
